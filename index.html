@@ -2355,6 +2355,15 @@
             URL.revokeObjectURL(url);
             showToast('📥 Queue report exported as CSV!', '#10b981');
         }
+
+        // Counter Staff Keyboard Shortcuts (N = Call Next, R = Repeat, M = Mute)
+        document.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+            const key = e.key.toLowerCase();
+            if (key === 'n') { callNextToken(); }
+            else if (key === 'r') { repeatCurrentCall(); }
+            else if (key === 'm') { toggleAudioMute(); }
+        });
     </script>
 </body>
 </html>
