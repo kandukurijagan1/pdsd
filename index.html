@@ -554,7 +554,10 @@
                                 <h3>Waiting Queue</h3>
                                 <span class="counter-pill" id="waitingCountPill">11</span>
                             </div>
-                            <button class="btn btn-xs btn-outline" onclick="loadQueueData()">↻ Refresh</button>
+                            <div style="display:flex; gap:6px; align-items:center;">
+                                <input type="text" id="queueSearchInput" oninput="filterWaitingQueue()" placeholder="🔍 Search name / #..." style="background:#0f172a; color:#f8fafc; border:1px solid #334155; border-radius:6px; padding:0.25rem 0.5rem; font-size:0.78rem; width:140px;">
+                                <button class="btn btn-xs btn-outline" onclick="loadQueueData()">↻ Refresh</button>
+                            </div>
                         </div>
                         <div class="card-body p-0">
                             <div class="table-responsive">
@@ -2364,6 +2367,15 @@
             else if (key === 'r') { repeatCurrentCall(); }
             else if (key === 'm') { toggleAudioMute(); }
         });
+
+        function filterWaitingQueue() {
+            const q = (document.getElementById('queueSearchInput')?.value || '').toLowerCase().trim();
+            const tbody = document.querySelector('#waitingTableBody, .card-waiting tbody');
+            if (!tbody) return;
+            Array.from(tbody.querySelectorAll('tr')).forEach(tr => {
+                tr.style.display = (!q || tr.textContent.toLowerCase().includes(q)) ? '' : 'none';
+            });
+        }
     </script>
 </body>
 </html>
