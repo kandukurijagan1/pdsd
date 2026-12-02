@@ -324,6 +324,7 @@
 
         <div class="nav-actions">
             <button class="btn btn-outline-sm" id="btnCounterBreak" onclick="toggleCounterBreak()" style="color:#34d399; border-color:#10b981; font-weight:700;" title="Toggle Counter Availability">🟢 Available</button>
+            <button class="btn btn-outline-sm" id="btnAutoRemind" onclick="toggleAutoRemind()" title="Auto-repeat announcement every 30s">🔁 Auto-Remind: Off</button>
             <button class="btn btn-outline-sm" id="btnTestVoiceEn" onclick="speakAnnouncement('Token 16, please proceed to Counter 1', 'en')" title="Test Voice Synthesizer">🔊 Audio Test</button>
             <button class="btn btn-outline-sm" id="btnMuteAudio" onclick="toggleAudioMute()" title="Mute/Unmute Announcements">🔈 Voice On</button>
             <button class="btn btn-outline-sm" onclick="exportQueueCSV()" style="color:#38bdf8; border-color:#38bdf8; font-weight:700;" title="Download Queue Report (CSV)">📥 Export CSV</button>
@@ -2406,6 +2407,26 @@
                 badge.style.color = '#f87171';
             }
         }, 15000);
+
+        // Auto-Remind Interval (re-announces active token every 30s when enabled)
+        let autoRemindInterval = null;
+        function toggleAutoRemind() {
+            const btn = document.getElementById('btnAutoRemind');
+            if (autoRemindInterval) {
+                clearInterval(autoRemindInterval);
+                autoRemindInterval = null;
+                if (btn) { btn.textContent = '🔁 Auto-Remind: Off'; btn.style.color = ''; }
+                showToast('🔁 Auto-Remind disabled', '#94a3b8');
+            } else {
+                autoRemindInterval = setInterval(() => {
+                    if (currentServing && !isCounterOnBreak && !isAudioMuted) {
+                        repeatCurrentCall();
+                    }
+                }, 30000);
+                if (btn) { btn.textContent = '🔁 Auto-Remind: 30s'; btn.style.color = '#38bdf8'; }
+                showToast('🔁 Auto-Remind enabled (every 30s)', '#38bdf8');
+            }
+        }
     </script>
 </body>
 </html>
