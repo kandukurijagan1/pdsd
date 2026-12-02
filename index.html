@@ -393,6 +393,7 @@
                                     <span class="badge" id="heroCustomerName">Swapna Priya</span>
                                     <span class="badge badge-lang" id="heroLanguage">EN</span>
                                     <span class="badge badge-priority" id="heroPriority" style="display:none;">★ PRIORITY</span>
+                                    <span class="badge" id="consultTimerBadge" style="background:#0f172a; color:#38bdf8; border:1px solid #334155; font-family:'JetBrains Mono', monospace; font-weight:700; margin-left:6px;">⏱️ 00:00</span>
                                 </div>
                             </div>
 
@@ -613,6 +614,7 @@
                     <div style="display:flex; align-items:center; gap:8px;">
                         <span style="font-size:0.75rem; color:#94a3b8; display:flex; align-items:center; gap:5px;"><span class="live-pulse-dot"></span> Live PA System</span>
                         <button onclick="enableTvAudio()" id="btnTvAudio" style="background:#1e293b; border:1px solid #3b82f6; color:#38bdf8; padding:0.25rem 0.65rem; border-radius:6px; font-size:0.72rem; cursor:pointer; font-weight:700;">🔊 Test Audio</button>
+                        <button onclick="toggleTvFullscreen()" style="background:#1e293b; border:1px solid #10b981; color:#34d399; padding:0.25rem 0.65rem; border-radius:6px; font-size:0.72rem; cursor:pointer; font-weight:700;">⛶ Fullscreen</button>
                     </div>
                 </div>
             </div>
@@ -2285,6 +2287,39 @@
             loadQueueData();
             initRealtimeSubscriptions();
         });
+
+        // Live Consultation Timer & TV Fullscreen
+        let consultSeconds = 0;
+        let lastTimerToken = null;
+        setInterval(() => {
+            const badge = document.getElementById('consultTimerBadge');
+            if (!badge) return;
+            if (!currentServing) {
+                consultSeconds = 0;
+                lastTimerToken = null;
+                badge.textContent = '⏱️ 00:00';
+                return;
+            }
+            if (lastTimerToken !== currentServing.token_no) {
+                lastTimerToken = currentServing.token_no;
+                consultSeconds = 0;
+            } else {
+                consultSeconds++;
+            }
+            const mm = String(Math.floor(consultSeconds / 60)).padStart(2, '0');
+            const ss = String(consultSeconds % 60).padStart(2, '0');
+            badge.textContent = `⏱️ ${mm}:${ss}`;
+            badge.style.color = consultSeconds > 300 ? '#f87171' : '#38bdf8';
+        }, 1000);
+
+        function toggleTvFullscreen() {
+            const el = document.getElementById('viewDisplay');
+            if (!document.fullscreenElement) {
+                (el.requestFullscreen || document.documentElement.requestFullscreen).call(el);
+            } else if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+        }
     </script>
 </body>
 </html>
