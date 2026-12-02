@@ -323,7 +323,9 @@
         </nav>
 
         <div class="nav-actions">
-            <button class="btn btn-outline-sm" id="btnTestVoiceEn" onclick="speakAnnouncement('Token A016, please proceed to Counter 1', 'en')" title="Test Voice Synthesizer">🔊 Audio Test</button>
+            <button class="btn btn-outline-sm" id="btnTestVoiceEn" onclick="speakAnnouncement('Token 16, please proceed to Counter 1', 'en')" title="Test Voice Synthesizer">🔊 Audio Test</button>
+            <button class="btn btn-outline-sm" id="btnMuteAudio" onclick="toggleAudioMute()" title="Mute/Unmute Announcements">🔈 Voice On</button>
+            <button class="btn btn-outline-sm" onclick="exportQueueCSV()" style="color:#38bdf8; border-color:#38bdf8; font-weight:700;" title="Download Queue Report (CSV)">📥 Export CSV</button>
             <button class="btn btn-outline-sm" onclick="seedSampleData()" style="color:#34d399; border-color:#10b981; font-weight:700;" title="Reset Demonstration Queue">🌱 Reset Queue</button>
         </div>
     </header>
@@ -2319,6 +2321,39 @@
             } else if (document.exitFullscreen) {
                 document.exitFullscreen();
             }
+        }
+
+        let isAudioMuted = false;
+        function toggleAudioMute() {
+            isAudioMuted = !isAudioMuted;
+            const btn = document.getElementById('btnMuteAudio');
+            if (btn) {
+                btn.textContent = isAudioMuted ? '🔇 Muted' : '🔈 Voice On';
+                btn.style.color = isAudioMuted ? '#f87171' : '';
+            }
+            if (isAudioMuted && window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+            showToast(isAudioMuted ? '🔇 Voice announcements muted' : '🔈 Voice announcements enabled', '#38bdf8');
+        }
+
+        function exportQueueCSV() {
+            const rows = [['Token', 'Patient Name', 'Phone', 'Priority', 'Status']];
+            if (currentServing) {
+                rows.push([formatOnlyNumber(currentServing.token_no), currentServing.name, currentServing.phone || '', currentServing.is_priority ? 'PRIORITY' : 'NORMAL', 'CALLED']);
+            }
+            waitingList.forEach(w => {
+                rows.push([formatOnlyNumber(w.token_no), w.name, w.phone || '', w.is_priority ? 'PRIORITY' : 'NORMAL', 'WAITING']);
+            });
+            const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `smartq_queue_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('📥 Queue report exported as CSV!', '#10b981');
         }
     </script>
 </body>
