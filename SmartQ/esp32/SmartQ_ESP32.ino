@@ -225,6 +225,11 @@ void recoverI2CBus() {
   delayMicroseconds(5);
 }
 
+// Custom 5x8 LCD Icons
+byte iconBell[8]     = {0b00100, 0b01110, 0b01110, 0b01110, 0b11111, 0b00000, 0b00100, 0b00000};
+byte iconCloud[8]    = {0b00000, 0b01110, 0b10001, 0b11111, 0b11111, 0b00000, 0b00000, 0b00000};
+byte iconPriority[8] = {0b00000, 0b01010, 0b11111, 0b11111, 0b01110, 0b00100, 0b00000, 0b00000};
+
 void initLcdHardware() {
   recoverI2CBus();
   Wire.begin(PIN_LCD_SDA, PIN_LCD_SCL);
@@ -235,6 +240,9 @@ void initLcdHardware() {
     Wire.begin(PIN_LCD_SDA, PIN_LCD_SCL);
     Wire.setClock(40000);
     lcd->backlight();
+    lcd->createChar(0, iconBell);
+    lcd->createChar(1, iconCloud);
+    lcd->createChar(2, iconPriority);
     lcd->clear();
   }
   memset(activeScreenBuffer[0], ' ', 16);
@@ -295,7 +303,28 @@ void renderLCDDelta(const char* l0, const char* l1) {
   char formatted0[17];
   char formatted1[17];
 
-  sanitizeLcdLine(l0, formatted0);
+  // Smooth marquee scrolling for long names (>16 chars) on Line 0
+  static unsigned long lastScrollMs = 0;
+  static int scrollOffset = 0;
+  static String lastScrollSrc = "";
+  String src0 = String(l0 ? l0 : "");
+  if (src0.length() > 16) {
+    if (src0 != lastScrollSrc) {
+      lastScrollSrc = src0;
+      scrollOffset = 0;
+      lastScrollMs = millis();
+    } else if (millis() - lastScrollMs > 450) {
+      lastScrollMs = millis();
+      scrollOffset++;
+      if (scrollOffset > (int)src0.length() - 12) scrollOffset = 0;
+    }
+    String slice = src0.substring(scrollOffset);
+    sanitizeLcdLine(slice.c_str(), formatted0);
+  } else {
+    lastScrollSrc = src0;
+    scrollOffset = 0;
+    sanitizeLcdLine(l0, formatted0);
+  }
   sanitizeLcdLine(l1, formatted1);
 
   // Update Line 0 only if modified
