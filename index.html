@@ -343,6 +343,7 @@
         <div style="display:flex; align-items:center; gap:10px;">
             <span style="color:#94a3b8; font-size:0.75rem;">🔒 TLS 1.3 Protected</span>
             <span id="cloudLatencyBadge" style="background:#0f172a; color:#34d399; border:1px solid #10b981; padding:0.2rem 0.6rem; border-radius:9999px; font-size:0.75rem; font-weight:700;">📡 Cloud: Ready</span>
+            <span id="analyticsPill" style="background:#0f172a; color:#c084fc; border:1px solid #a855f7; padding:0.2rem 0.6rem; border-radius:9999px; font-size:0.75rem; font-weight:700;">📊 Completion: 0%</span>
             <span style="background:#1e293b; color:#38bdf8; border:1px solid #334155; padding:0.2rem 0.6rem; border-radius:9999px; font-size:0.75rem; font-weight:700;">Zero-Leak Privacy</span>
         </div>
     </div>
@@ -2436,6 +2437,28 @@
                 speakAnnouncement(msg.trim(), 'en');
             }
             showToast(`📣 PA Broadcast: "${msg.trim()}"`, '#a855f7');
+        }
+
+        // Auto-Update Live Analytics Pill & Symptom Priority Detection
+        setInterval(() => {
+            const pill = document.getElementById('analyticsPill');
+            if (!pill) return;
+            const total = completedCount + skippedCount + (currentServing ? 1 : 0) + waitingList.length;
+            const rate = total > 0 ? Math.round((completedCount / total) * 100) : 0;
+            const prioCount = waitingList.filter(w => w.is_priority).length;
+            pill.textContent = `📊 Done: ${rate}% • ★ Priority: ${prioCount}`;
+        }, 2000);
+
+        const urgentKeywords = ['emergency', 'urgent', 'chest pain', 'bleeding', 'breathing', 'accident', 'severe'];
+        const regNameEl = document.getElementById('regName');
+        if (regNameEl) {
+            regNameEl.addEventListener('input', () => {
+                const val = regNameEl.value.toLowerCase();
+                const prioBox = document.getElementById('regIsPriority');
+                if (prioBox && urgentKeywords.some(k => val.includes(k))) {
+                    prioBox.checked = true;
+                }
+            });
         }
     </script>
 </body>
