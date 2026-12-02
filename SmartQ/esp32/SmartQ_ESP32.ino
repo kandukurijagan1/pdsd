@@ -137,35 +137,51 @@ bool sirenState                 = false;
 const unsigned long DEBOUNCE_STABLE_TIME = 35; // 35ms stable filter
 
 // =========================================================================================
-// 5. Acoustic Feedback Subsystem (Buzzer - Gentle Current Draw to Protect 5V Rail)
+// 5. Non-Blocking Acoustic Feedback Subsystem (Protects 5V Rail & Zero-Lag UI)
 // =========================================================================================
-void playBeep(int durationMs) {
-  digitalWrite(PIN_BUZZER, HIGH);
-  delay(durationMs);
-  digitalWrite(PIN_BUZZER, LOW);
+struct BeepStep {
+  bool active;
+  unsigned long endMs;
+};
+int pendingBeeps = 0;
+unsigned long nextBeepStartMs = 0;
+bool beepPinHigh = false;
+unsigned long beepOffMs = 0;
+
+void triggerBeepPattern(int count) {
+  pendingBeeps = count;
+  nextBeepStartMs = millis();
+}
+
+void updateBuzzerNonBlocking(unsigned long now) {
+  if (helpAlarmActive) return; // Siren takes priority
+
+  if (beepPinHigh && now >= beepOffMs) {
+    digitalWrite(PIN_BUZZER, LOW);
+    beepPinHigh = false;
+    nextBeepStartMs = now + 45;
+  } else if (!beepPinHigh && pendingBeeps > 0 && now >= nextBeepStartMs) {
+    digitalWrite(PIN_BUZZER, HIGH);
+    beepPinHigh = true;
+    beepOffMs = now + 35; // 35ms gentle pulse prevents 5V rail brownout
+    pendingBeeps--;
+  }
 }
 
 void soundBeepShort() {
-  playBeep(35);
+  triggerBeepPattern(1);
 }
 
 void soundBeepDouble() {
-  playBeep(35);
-  delay(40);
-  playBeep(35);
+  triggerBeepPattern(2);
 }
 
 void soundChimeAlert() {
-  playBeep(40);
-  delay(30);
-  playBeep(60);
+  triggerBeepPattern(2);
 }
 
 void soundEmergencyAlert() {
-  for (int i = 0; i < 3; i++) {
-    playBeep(40);
-    delay(40);
-  }
+  triggerBeepPattern(3);
 }
 
 // =========================================================================================
@@ -189,7 +205,28 @@ uint8_t detectI2CAddress() {
 // Delta buffer to eliminate LCD flicker
 char activeScreenBuffer[2][17] = {"                ", "                "};
 
+void recoverI2CBus() {
+  // 9-clock SCL toggle to release any PCF8574 slave holding SDA LOW after brownout
+  pinMode(PIN_LCD_SDA, INPUT_PULLUP);
+  pinMode(PIN_LCD_SCL, OUTPUT);
+  for (int i = 0; i < 9; i++) {
+    digitalWrite(PIN_LCD_SCL, LOW);
+    delayMicroseconds(5);
+    digitalWrite(PIN_LCD_SCL, HIGH);
+    delayMicroseconds(5);
+  }
+  // Generate I2C STOP condition
+  pinMode(PIN_LCD_SDA, OUTPUT);
+  digitalWrite(PIN_LCD_SDA, LOW);
+  delayMicroseconds(5);
+  digitalWrite(PIN_LCD_SCL, HIGH);
+  delayMicroseconds(5);
+  digitalWrite(PIN_LCD_SDA, HIGH);
+  delayMicroseconds(5);
+}
+
 void initLcdHardware() {
+  recoverI2CBus();
   Wire.begin(PIN_LCD_SDA, PIN_LCD_SCL);
   Wire.setClock(40000); // 40 kHz prevents 3.3V->5V I2C nibble desync on JHD162A
   if (lcd) {
@@ -749,8 +786,9 @@ void loop() {
   }
 
   // -------------------------------------------------------------
-  // Non-Blocking Continuous Siren Pattern (When Alarm is ACTIVE)
+  // Non-Blocking Continuous Siren Pattern & Beep Queue
   // -------------------------------------------------------------
+  updateBuzzerNonBlocking(now);
   if (helpAlarmActive) {
     // Pulsing emergency siren: 120ms ON, 80ms OFF without blocking FreeRTOS tasks
     unsigned long interval = sirenState ? 120 : 80;
