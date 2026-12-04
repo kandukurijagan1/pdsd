@@ -1043,12 +1043,13 @@
             </div>
 
             <div style="margin-bottom:1.5rem;">
-                <label style="font-weight:700; font-size:0.85rem; display:block; margin-bottom:4px;">Prescribed Medicines:</label>
-                <div style="background:#f1f5f9; padding:0.75rem; border-radius:8px; font-size:0.85rem;">
-                    <div>• <strong>Amoxicillin 500mg:</strong> 1 Cap - Thrice daily (5 Days)</div>
-                    <div>• <strong>Paracetamol 650mg:</strong> 1 Tab - As needed for fever</div>
-                    <div>• <strong>Cetirizine 10mg:</strong> 1 Tab - Bedtime (5 Days)</div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                    <label style="font-weight:700; font-size:0.85rem; margin:0;">Prescribed Medicines (one per line):</label>
+                    <button type="button" onclick="fillRandomPrescription()" style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; border-radius:6px; padding:3px 10px; font-size:0.78rem; font-weight:700; cursor:pointer;">🎲 Random Rx</button>
                 </div>
+                <textarea id="medsInput" rows="4" class="form-control" style="background:#f8fafc; color:#0f172a; border:1px solid #cbd5e1; width:100%; font-size:0.85rem; padding:0.6rem; border-radius:8px; box-sizing:border-box;">Amoxicillin 500mg: 1 Cap - Thrice daily (5 Days)
+Paracetamol 650mg: 1 Tab - As needed for fever
+Cetirizine 10mg: 1 Tab - Bedtime (5 Days)</textarea>
             </div>
 
             <div style="display:flex; justify-content:flex-end; gap:8px;">
@@ -1659,6 +1660,54 @@
             }
         }
 
+        const RX_PRESETS = [
+            {
+                diag: 'Seasonal Viral Pyrexia & Mild Pharyngitis',
+                notes: 'Take rest, drink warm fluids, and complete the 3-day course.',
+                meds: [
+                    'Paracetamol 650mg: 1-0-1 after food (3 Days)',
+                    'Azithromycin 500mg: 1-0-0 (3 Days)',
+                    'Cetirizine 10mg: 0-0-1 at bedtime (5 Days)'
+                ]
+            },
+            {
+                diag: 'Acute Gastritis & Acid Reflux',
+                notes: 'Avoid spicy/oily food. Take antacid 30 mins before breakfast.',
+                meds: [
+                    'Pantoprazole 40mg: 1-0-0 before breakfast (7 Days)',
+                    'Domperidone 10mg: 1-0-1 before meals (5 Days)',
+                    'Sucralfate Syrup: 10ml - Twice daily (5 Days)'
+                ]
+            },
+            {
+                diag: 'Allergic Rhinitis & Upper Respiratory Congestion',
+                notes: 'Steam inhalation twice daily. Avoid cold drinks.',
+                meds: [
+                    'Montelukast + Levocetirizine: 0-0-1 at night (7 Days)',
+                    'Oxymetazoline Nasal Drops: 2 drops each nostril BD (3 Days)',
+                    'Vitamin C 500mg: 1-0-0 after lunch (10 Days)'
+                ]
+            },
+            {
+                diag: 'MildTension Headache & Fatigue',
+                notes: 'Maintain hydration and regular sleep schedule.',
+                meds: [
+                    'Ibuprofen 400mg: 1 Tab SOS for headache (max 2/day)',
+                    'B-Complex Forte: 1-0-0 after breakfast (15 Days)'
+                ]
+            }
+        ];
+
+        function fillRandomPrescription() {
+            const preset = RX_PRESETS[Math.floor(Math.random() * RX_PRESETS.length)];
+            const dEl = document.getElementById('diagInput');
+            const nEl = document.getElementById('notesInput');
+            const mEl = document.getElementById('medsInput');
+            if (dEl) dEl.value = preset.diag;
+            if (nEl) nEl.value = preset.notes;
+            if (mEl) mEl.value = preset.meds.join('\n');
+        }
+
         function openCompletePrescriptionModal() {
             if (!currentServing) {
                 alert("No active token to complete!");
@@ -1680,19 +1729,29 @@
                         completed_at: new Date().toISOString()
                     }).eq('id', currentServing.id);
 
-                    if (currentServing.phone) {
-                        const rxTrackUrl = `https://kandukurijagan1.github.io/pdsd/track.html?token=${formatOnlyNumber(currentServing.token_no)}`;
-                        const rxMsg = `🏥 *SmartQ Clinic - Consultation Completed & Prescription Pass*\n----------------------------------------------------\nHello *${currentServing.name}*,\nToken Number: *#${formatOnlyNumber(currentServing.token_no)}*.\n\nDoctor: *Dr. K. Sharma (Consultant Physician)*\nDiagnosis: *Seasonal Viral Pyrexia & Mild Pharyngitis*\nStatus: *COMPLETED*\n\n💊 Prescribed Medicines:\n• Paracetamol 650mg: 1-0-1 (3 Days)\n• Azithromycin 500mg: 1-0-0 (3 Days)\n• Cetirizine 10mg: 0-0-1 (5 Days)\n\n🔗 View & Download your Digital Prescription:\n${rxTrackUrl}`;
+                    const diagVal = (document.getElementById('diagInput')?.value || 'General Consultation').trim();
+                    const notesVal = (document.getElementById('notesInput')?.value || 'Follow prescribed dosage.').trim();
+                    const medsList = (document.getElementById('medsInput')?.value || '')
+                        .split('\n')
+                        .map(s => s.trim())
+                        .filter(Boolean);
+                    const medsText = medsList.length ? medsList.map(m => `• ${m}`).join('\n') : '• No medicines listed';
 
-                        await supabaseClient.from('notification_outbox').insert({
-                            token_id: currentServing.id,
-                            phone: currentServing.phone,
-                            message_text: rxMsg,
-                            channel: 'WHATSAPP',
-                            event_type: 'TOKEN_COMPLETED',
-                            status: 'PENDING',
-                            created_at: new Date().toISOString()
-                        });
+                    if (currentServing.phone || currentServing.email) {
+                        const rxTrackUrl = `https://kandukurijagan1.github.io/pdsd/track.html?token=${formatOnlyNumber(currentServing.token_no)}`;
+                        const rxMsg = `🏥 *SmartQ Clinic - Consultation Completed & Prescription Pass*\n----------------------------------------------------\nHello *${currentServing.name}*,\nToken Number: *#${formatOnlyNumber(currentServing.token_no)}*.\n\nDoctor: *Dr. K. Sharma (Consultant Physician)*\nDiagnosis: *${diagVal}*\nNotes: ${notesVal}\nStatus: *COMPLETED*\n\n💊 Prescribed Medicines:\n${medsText}\n\n🔗 View & Download your Digital Prescription:\n${rxTrackUrl}`;
+
+                        if (currentServing.phone) {
+                            await supabaseClient.from('notification_outbox').insert({
+                                token_id: currentServing.id,
+                                phone: currentServing.phone,
+                                message_text: rxMsg,
+                                channel: 'WHATSAPP',
+                                event_type: 'TOKEN_COMPLETED',
+                                status: 'PENDING',
+                                created_at: new Date().toISOString()
+                            });
+                        }
 
                         if (currentServing.email) {
                             await supabaseClient.from('notification_outbox').insert({
@@ -1712,13 +1771,9 @@
                                 clinicName: 'SmartQ Clinic',
                                 patientName: currentServing.name || 'Patient',
                                 tokenNumber: formatOnlyNumber(currentServing.token_no),
-                                diagnosis: 'Seasonal Viral Pyrexia & Mild Pharyngitis',
-                                notes: 'Doctor: Dr. K. Sharma (Consultant Physician). Take rest and stay hydrated.',
-                                medicines: [
-                                    'Paracetamol 650mg: 1-0-1 (3 Days)',
-                                    'Azithromycin 500mg: 1-0-0 (3 Days)',
-                                    'Cetirizine 10mg: 0-0-1 (5 Days)'
-                                ],
+                                diagnosis: diagVal,
+                                notes: notesVal,
+                                medicines: medsList,
                                 trackingUrl: rxTrackUrl
                             });
                         }
