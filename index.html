@@ -1590,6 +1590,25 @@
                             created_at: new Date().toISOString()
                         });
 
+        const APPS_SCRIPT_EMAIL_URL = localStorage.getItem('smartq_apps_script_url') || '';
+
+        async function sendEmailViaAppsScript(toEmail, subject, body) {
+            const url = (localStorage.getItem('smartq_apps_script_url') || APPS_SCRIPT_EMAIL_URL || '').trim();
+            if (!url || !toEmail) return false;
+            try {
+                await fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ to: toEmail, subject, body })
+                });
+                return true;
+            } catch (err) {
+                console.warn('Apps Script email failed:', err);
+                return false;
+            }
+        }
+
                         if (currentServing.email) {
                             await supabaseClient.from('notification_outbox').insert({
                                 token_id: currentServing.id,
@@ -1600,6 +1619,11 @@
                                 status: 'PENDING',
                                 created_at: new Date().toISOString()
                             });
+                            sendEmailViaAppsScript(
+                                currentServing.email,
+                                `SmartQ Digital Prescription - Token #${currentServing.token_number}`,
+                                rxMsg
+                            );
                         }
                     }
                 } catch(e) {
@@ -1798,6 +1822,11 @@
                             status: 'PENDING',
                             created_at: new Date().toISOString()
                         });
+                        sendEmailViaAppsScript(
+                            regEmail,
+                            `SmartQ Token #${nextToken} Registered`,
+                            waMsg
+                        );
                     }
 
                     console.log("[SmartQ Cloud] Successfully queued WhatsApp alert in Supabase for local microservice bridge!");
