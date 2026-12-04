@@ -147,6 +147,8 @@ int pendingBeeps = 0;
 unsigned long nextBeepStartMs = 0;
 bool beepPinHigh = false;
 unsigned long beepOffMs = 0;
+bool needLcdResync = false;
+unsigned long lcdResyncAtMs = 0;
 
 void triggerBeepPattern(int count) {
   pendingBeeps = count;
@@ -160,6 +162,10 @@ void updateBuzzerNonBlocking(unsigned long now) {
     digitalWrite(PIN_BUZZER, LOW);
     beepPinHigh = false;
     nextBeepStartMs = now + 45;
+    if (pendingBeeps == 0) {
+      needLcdResync = true;
+      lcdResyncAtMs = now + 60;
+    }
   } else if (!beepPinHigh && pendingBeeps > 0 && now >= nextBeepStartMs) {
     digitalWrite(PIN_BUZZER, HIGH);
     beepPinHigh = true;
@@ -814,10 +820,12 @@ void loop() {
     }
   }
 
-  // -------------------------------------------------------------
   // Non-Blocking Continuous Siren Pattern & Beep Queue
-  // -------------------------------------------------------------
   updateBuzzerNonBlocking(now);
+  if (needLcdResync && now >= lcdResyncAtMs) {
+    needLcdResync = false;
+    initLcdHardware();
+  }
   if (helpAlarmActive) {
     // Pulsing emergency siren: 120ms ON, 80ms OFF without blocking FreeRTOS tasks
     unsigned long interval = sirenState ? 120 : 80;
