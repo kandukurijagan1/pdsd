@@ -1477,7 +1477,7 @@ Cetirizine 10mg: 1 Tab - Bedtime (5 Days)</textarea>
                     try {
                         const { data: topWaiting } = await supabaseClient
                             .from('tokens')
-                            .select('id, token_no, status, is_priority, customers(name, phone, preferred_language)')
+                            .select('id, token_no, status, is_priority, customers(name, phone, email, preferred_language)')
                             .eq('status', 'WAITING')
                             .order('is_priority', { ascending: false })
                             .order('id', { ascending: true })
@@ -1491,6 +1491,7 @@ Cetirizine 10mg: 1 Tab - Bedtime (5 Days)</textarea>
                                 name: nextTok.customers ? nextTok.customers.name : 'Patient',
                                 lang: nextTok.customers ? nextTok.customers.preferred_language : 'en',
                                 phone: nextTok.customers ? nextTok.customers.phone : '',
+                                email: nextTok.customers ? nextTok.customers.email : '',
                                 is_priority: nextTok.is_priority
                             });
                         }
@@ -2332,7 +2333,7 @@ Cetirizine 10mg: 1 Tab - Bedtime (5 Days)</textarea>
                 // High-speed 4s network timeout guard to prevent UI hanging on slow networks
                 const queryPromise = supabaseClient
                     .from('tokens')
-                    .select('id, token_no, status, counter, is_priority, called_at, customers(name, phone, preferred_language)')
+                    .select('id, token_no, status, counter, is_priority, called_at, customers(name, phone, email, preferred_language)')
                     .order('id', { ascending: true });
                 const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('Network Timeout')), 4000));
                 const { data, error } = await Promise.race([queryPromise, timeoutPromise]);
@@ -2360,7 +2361,8 @@ Cetirizine 10mg: 1 Tab - Bedtime (5 Days)</textarea>
                             token_no: called.token_no,
                             name: called.customers ? called.customers.name : 'Patient',
                             lang: called.customers ? called.customers.preferred_language : 'en',
-                            phone: called.customers ? called.customers.phone : ''
+                            phone: called.customers ? called.customers.phone : '',
+                            email: called.customers ? called.customers.email : ''
                         };
 
                         // TV Display auto-alert if newly called
@@ -2387,6 +2389,7 @@ Cetirizine 10mg: 1 Tab - Bedtime (5 Days)</textarea>
                         name: x.customers ? x.customers.name : 'Patient',
                         lang: x.customers ? x.customers.preferred_language : 'en',
                         phone: x.customers ? x.customers.phone : '',
+                        email: x.customers ? x.customers.email : '',
                         is_priority: x.is_priority
                     }));
                     // Sort priority first, then FIFO by ID
