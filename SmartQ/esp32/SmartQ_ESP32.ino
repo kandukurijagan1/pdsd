@@ -709,7 +709,8 @@ void setup() {
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(true);
   WiFi.setSleep(false);               // CRITICAL: Disable modem sleep to prevent hotspot dropping client!
-  WiFi.setTxPower(WIFI_POWER_11dBm);  // CRITICAL: Lower TX power prevents USB brownout / Reason 200!
+  WiFi.setTxPower(WIFI_POWER_15dBm);  // Balanced TX power for reliable WPA2 handshake
+  WiFi.setMinSecurity(WIFI_AUTH_WPA_PSK); // Allow WPA2/WPA3 mixed hotspots (Windows 11)
   wifiMulti.addAP(WIFI_SSID, WIFI_PASSWORD);
   wifiMulti.addAP(WIFI_SSID_BACKUP, WIFI_PASS_BACKUP);
   wifiMulti.addAP("JAGAN_KANDUKURI", "9701991892");
