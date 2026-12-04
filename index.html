@@ -2070,9 +2070,23 @@ Cetirizine 10mg: 1 Tab - Bedtime (5 Days)</textarea>
             repeatCurrentCall();
         }
 
-        function kioskHelp() {
+        async function kioskHelp() {
             document.getElementById('kioskLcd').innerHTML = '<div>* HELP ALERT *</div><div>STAFF NOTIFIED</div>';
-            alert("🚨 ESP32 GPIO 27 Triggered! Assistance alarm sent to counter dashboard.");
+            const helpMsg = `🚨 *SMARTQ EMERGENCY HELP ALERT*\nKiosk Help Switch (GPIO 27) was pressed at ${new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' })}.\nImmediate staff assistance requested at Counter 1 / Kiosk.`;
+            if (supabaseClient) {
+                try {
+                    await supabaseClient.from('notification_outbox').insert({
+                        phone: '8367047947',
+                        message_text: helpMsg,
+                        channel: 'WHATSAPP',
+                        event_type: 'EMERGENCY_HELP',
+                        status: 'PENDING',
+                        created_at: new Date().toISOString()
+                    });
+                } catch (e) { console.warn('Help outbox insert failed:', e); }
+            }
+            window.open(`https://wa.me/918367047947?text=${encodeURIComponent(helpMsg)}`, '_blank');
+            alert("🚨 ESP32 GPIO 27 Triggered! Emergency WhatsApp alert sent to 8367047947.");
         }
 
         function simulateKioskPatient(name, phone, lang, isPriority=false) {
