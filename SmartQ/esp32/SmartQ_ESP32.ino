@@ -47,10 +47,10 @@
 // =========================================================================================
 // 1. Wi-Fi & Live Cloud Website Configuration
 // =========================================================================================
-const char* WIFI_SSID           = "Sagar 😍";
-const char* WIFI_PASSWORD       = "password";
-const char* WIFI_SSID_BACKUP    = "JAGAN_KANDUKURI";
-const char* WIFI_PASS_BACKUP    = "9701991892";
+const char* WIFI_SSID           = "jagan";
+const char* WIFI_PASSWORD       = "12340987";
+const char* WIFI_SSID_BACKUP    = "Sagar 😍";
+const char* WIFI_PASS_BACKUP    = "password";
 WiFiMulti wifiMulti;
 
 // Base Website Link (GitHub Pages - NOT localhost)
@@ -712,7 +712,7 @@ void setup() {
   WiFi.setTxPower(WIFI_POWER_11dBm);  // CRITICAL: Lower TX power prevents USB brownout / Reason 200!
   wifiMulti.addAP(WIFI_SSID, WIFI_PASSWORD);
   wifiMulti.addAP(WIFI_SSID_BACKUP, WIFI_PASS_BACKUP);
-  wifiMulti.addAP("jagan", "12340987");
+  wifiMulti.addAP("JAGAN_KANDUKURI", "9701991892");
 
   unsigned long startAttempt = millis();
   while (wifiMulti.run() != WL_CONNECTED && millis() - startAttempt < 15000) {
