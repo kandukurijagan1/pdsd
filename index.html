@@ -836,7 +836,7 @@
                         <h2 style="font-size:1.3rem;">Live Queue Tracker & Rx Slip</h2>
                         <p style="color:#94a3b8; font-size:0.85rem;">Patient Live Mobile Pass (QR Code Scanning View)</p>
                     </div>
-                    <div style="display:flex; gap:6px;">
+                    <div id="trackSearchBox" style="display:none; gap:6px;">
                         <input type="text" id="trackTokenInput" placeholder="Token e.g. A020" style="background:#0f172a; border:1px solid #334155; color:#f8fafc; border-radius:6px; padding:0.4rem 0.6rem; font-family:'JetBrains Mono', monospace; width:120px; font-weight:700;">
                         <button class="btn btn-primary" onclick="lookupTrackToken()" style="padding:0.4rem 0.8rem; font-size:0.85rem;">Search</button>
                     </div>
@@ -1011,7 +1011,7 @@
                         <input type="tel" id="otpPhoneInput" placeholder="Enter Mobile Number" class="form-control" value="8367047947">
                         <button class="btn btn-outline-sm" onclick="sendWhatsAppOtp()">Send OTP</button>
                     </div>
-                    <div style="display:flex; gap:6px;">
+                    <div id="trackSearchBox" style="display:none; gap:6px;">
                         <input type="text" id="otpCodeInput" placeholder="Master Code: 123456" class="form-control" value="123456">
                         <button class="btn btn-primary" onclick="verifyWhatsAppOtp()">Verify & Login</button>
                     </div>
@@ -1165,12 +1165,14 @@
             const kioskBtn = document.getElementById('tabBtnKiosk');
             const waBtn = document.getElementById('tabBtnWhatsApp');
             const staffActions = document.getElementById('staffNavActions');
+            const trackSearchBox = document.getElementById('trackSearchBox');
             const authBtn = document.getElementById('btnStaffAuth');
 
             if (dashBtn) dashBtn.style.display = staff ? '' : 'none';
             if (kioskBtn) kioskBtn.style.display = staff ? '' : 'none';
             if (waBtn) waBtn.style.display = staff ? '' : 'none';
             if (staffActions) staffActions.style.display = staff ? 'flex' : 'none';
+            if (trackSearchBox) trackSearchBox.style.display = staff ? 'flex' : 'none';
             if (authBtn) {
                 authBtn.textContent = staff ? '🔓 Staff Logout' : '🔐 Staff Login';
                 authBtn.style.color = staff ? '#34d399' : '#fbbf24';
