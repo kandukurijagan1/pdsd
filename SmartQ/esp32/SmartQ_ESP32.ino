@@ -705,7 +705,7 @@ void setup() {
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(true);
   WiFi.setSleep(false);               // CRITICAL: Disable modem sleep to prevent hotspot dropping client!
-  WiFi.setTxPower(WIFI_POWER_15dBm);  // CRITICAL: Prevent brownout RF current spikes!
+  WiFi.setTxPower(WIFI_POWER_11dBm);  // CRITICAL: Lower TX power prevents USB brownout / Reason 200!
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
 
   unsigned long startAttempt = millis();
