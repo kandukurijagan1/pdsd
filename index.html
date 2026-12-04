@@ -1752,6 +1752,11 @@ Cetirizine 10mg: 1 Tab - Bedtime (5 Days)</textarea>
                                 status: 'PENDING',
                                 created_at: new Date().toISOString()
                             });
+                            const waDigits = String(currentServing.phone).replace(/\D/g, '');
+                            const waPhone = waDigits.length >= 10 ? `91${waDigits.slice(-10)}` : waDigits;
+                            if (waPhone) {
+                                window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(rxMsg)}`, '_blank');
+                            }
                         }
 
                         if (currentServing.email) {
