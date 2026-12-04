@@ -67,6 +67,26 @@ def ensure_microservice_running():
                 print(f"[Realtime Bridge] Notice auto-starting microservice: {e}")
     return False
 
+def send_email_via_smtp(to_email, subject, body_text):
+    """Send automated email (Token Confirmation or Digital Prescription) via Gmail SMTP."""
+    import smtplib
+    from email.mime.text import MIMEText
+    smtp_user = os.getenv('SMTP_EMAIL', '').strip()
+    smtp_pass = os.getenv('SMTP_APP_PASSWORD', '').strip()
+    if not smtp_user or not smtp_pass:
+        return False, "SMTP_EMAIL / SMTP_APP_PASSWORD not configured in SmartQ/.env"
+    try:
+        msg = MIMEText(body_text, 'plain', 'utf-8')
+        msg['Subject'] = subject
+        msg['From'] = f"SmartQ Clinic <{smtp_user}>"
+        msg['To'] = to_email
+        with smtplib.SMTP_SSL('smtp.gmail.com', 465, timeout=10) as server:
+            server.login(smtp_user, smtp_pass)
+            server.send_message(msg)
+        return True, "Email sent via Gmail SMTP"
+    except Exception as e:
+        return False, str(e)
+
 def send_whatsapp_via_local_microservice(phone, message):
     """
     Advanced Multi-Tier WhatsApp Delivery:
@@ -186,7 +206,7 @@ class RealtimeWhatsAppBridge:
         """Check Supabase Cloud notification_outbox for PENDING alerts and send them locally."""
         try:
             res = self.supabase_client.table('notification_outbox') \
-                .select('id, token_id, phone, message_text, event_type') \
+                .select('id, token_id, phone, message_text, channel, event_type') \
                 .eq('status', 'PENDING') \
                 .order('id', desc=False) \
                 .limit(10) \
@@ -197,13 +217,19 @@ class RealtimeWhatsAppBridge:
                 notif_id = r['id']
                 phone = r['phone']
                 msg = r['message_text']
+                channel = (r.get('channel') or 'WHATSAPP').upper()
                 event_type = r.get('event_type') or 'TOKEN_ALERT'
 
-                print(f"[Realtime Bridge] ⚡ Processing website notification for +91{phone} (Event: {event_type})...")
-                success, reason = send_whatsapp_via_local_microservice(phone, msg)
-                if not success:
-                    time.sleep(0.5)
+                if channel == 'EMAIL':
+                    subject = "SmartQ Clinic - Digital Prescription" if event_type == 'TOKEN_COMPLETED' else "SmartQ Clinic - Token Confirmation"
+                    print(f"[Realtime Bridge] 📧 Sending Email to {phone} ({event_type})...")
+                    success, reason = send_email_via_smtp(phone, subject, msg)
+                else:
+                    print(f"[Realtime Bridge] ⚡ Processing website notification for +91{phone} (Event: {event_type})...")
                     success, reason = send_whatsapp_via_local_microservice(phone, msg)
+                    if not success:
+                        time.sleep(0.5)
+                        success, reason = send_whatsapp_via_local_microservice(phone, msg)
 
                 if success:
                     self.processed_count += 1

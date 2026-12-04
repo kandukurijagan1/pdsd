@@ -741,6 +741,11 @@
                         </div>
                     </div>
 
+                    <div class="form-group" style="margin-bottom:1.25rem;">
+                        <label style="font-weight:700; margin-bottom:0.4rem; display:block;">Email Address <span style="color:#94a3b8; font-weight:400;">(for Token & Prescription)</span></label>
+                        <input type="email" id="regEmail" class="form-control" placeholder="patient@example.com">
+                    </div>
+
                     <div class="form-group checkbox-group" style="margin-bottom:1.5rem; background:#0f172a; padding:0.85rem; border-radius:10px; border:1px solid #334155;">
                         <label class="checkbox-label">
                             <input type="checkbox" id="regIsPriority">
@@ -1584,6 +1589,18 @@
                             status: 'PENDING',
                             created_at: new Date().toISOString()
                         });
+
+                        if (currentServing.email) {
+                            await supabaseClient.from('notification_outbox').insert({
+                                token_id: currentServing.id,
+                                phone: currentServing.email,
+                                message_text: rxMsg,
+                                channel: 'EMAIL',
+                                event_type: 'TOKEN_COMPLETED',
+                                status: 'PENDING',
+                                created_at: new Date().toISOString()
+                            });
+                        }
                     }
                 } catch(e) {
                     console.warn("Complete service error:", e);
@@ -1723,10 +1740,12 @@
                     const newCustId = (maxCust && maxCust.length > 0 && maxCust[0].id) ? (maxCust[0].id + 1) : newId;
 
                     // 2. Insert customer into Supabase Cloud
+                    const regEmail = (document.getElementById('regEmail')?.value || '').trim();
                     const custRes = await supabaseClient.from('customers').insert({
                         id: newCustId,
                         name: name,
                         phone: phone,
+                        email: regEmail || null,
                         preferred_language: lang,
                         created_at: new Date().toISOString()
                     });
@@ -1768,6 +1787,18 @@
                         created_at: new Date().toISOString()
                     });
                     if (outboxRes.error) console.error("Outbox insert error:", outboxRes.error);
+
+                    if (regEmail) {
+                        await supabaseClient.from('notification_outbox').insert({
+                            token_id: newId,
+                            phone: regEmail,
+                            message_text: waMsg,
+                            channel: 'EMAIL',
+                            event_type: 'TOKEN_CREATED',
+                            status: 'PENDING',
+                            created_at: new Date().toISOString()
+                        });
+                    }
 
                     console.log("[SmartQ Cloud] Successfully queued WhatsApp alert in Supabase for local microservice bridge!");
                 } catch(err) {
