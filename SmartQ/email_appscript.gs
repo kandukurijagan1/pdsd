@@ -15,6 +15,7 @@ function escapeHtml(str) {
 }
 
 function buildHtmlEmail(data) {
+  data = data || {};
   var type = (data.type || 'NOTIFICATION').toUpperCase();
   var clinicName = escapeHtml(data.clinicName || 'SmartQ Healthcare');
   var patientName = escapeHtml(data.patientName || 'Patient');
