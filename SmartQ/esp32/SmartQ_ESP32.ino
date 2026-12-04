@@ -712,6 +712,7 @@ void setup() {
   WiFi.setTxPower(WIFI_POWER_11dBm);  // CRITICAL: Lower TX power prevents USB brownout / Reason 200!
   wifiMulti.addAP(WIFI_SSID, WIFI_PASSWORD);
   wifiMulti.addAP(WIFI_SSID_BACKUP, WIFI_PASS_BACKUP);
+  wifiMulti.addAP("jagan", "12340987");
 
   unsigned long startAttempt = millis();
   while (wifiMulti.run() != WL_CONNECTED && millis() - startAttempt < 15000) {
