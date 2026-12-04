@@ -1555,7 +1555,7 @@
             else renderDashboard();
         }
 
-        const APPS_SCRIPT_EMAIL_URL = localStorage.getItem('smartq_apps_script_url') || '';
+        const APPS_SCRIPT_EMAIL_URL = localStorage.getItem('smartq_apps_script_url') || 'https://script.google.com/macros/s/AKfycbz2AaIW_6APuXawRclcc9Ky2kkp0Cek7VeivC4nvx4CrH54HwBzIpRHLEt05uhJXm9POg/exec';
 
         async function sendEmailViaAppsScript(payload) {
             const url = (localStorage.getItem('smartq_apps_script_url') || APPS_SCRIPT_EMAIL_URL || '').trim();
