@@ -1757,10 +1757,8 @@
                     if (allToks && allToks.length > 0) {
                         allToks.forEach(t => {
                             if (t.id && t.id > maxId) maxId = t.id;
-                            if (t.status === 'WAITING' || t.status === 'CALLED') {
-                                const num = parseInt(String(t.token_no).replace(/\D/g, ''), 10);
-                                if (!isNaN(num) && num > maxNum) maxNum = num;
-                            }
+                            const num = parseInt(String(t.token_no).replace(/\D/g, ''), 10);
+                            if (!isNaN(num) && num > maxNum) maxNum = num;
                         });
                     }
                     newId = maxId + 1;
