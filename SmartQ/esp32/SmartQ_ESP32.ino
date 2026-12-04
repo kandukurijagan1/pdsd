@@ -37,6 +37,7 @@
  */
 
 #include <WiFi.h>
+#include <WiFiMulti.h>
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
 #include <Wire.h>
@@ -48,6 +49,9 @@
 // =========================================================================================
 const char* WIFI_SSID           = "Sagar 😍";
 const char* WIFI_PASSWORD       = "password";
+const char* WIFI_SSID_BACKUP    = "JAGAN_KANDUKURI";
+const char* WIFI_PASS_BACKUP    = "9701991892";
+WiFiMulti wifiMulti;
 
 // Base Website Link (GitHub Pages - NOT localhost)
 const char* BASE_LINK           = "https://kandukurijagan1.github.io/pdsd/";
@@ -699,17 +703,18 @@ void setup() {
     }
   });
 
-  // Configure Robust Wi-Fi Subsystem
-  Serial.printf("[WiFi] Connecting to SSID: '%s' ...\n", WIFI_SSID);
+  // Configure Robust Multi-Wi-Fi Failover Subsystem
+  Serial.printf("[WiFi] Connecting with Multi-AP Failover ('%s' / '%s') ...\n", WIFI_SSID, WIFI_SSID_BACKUP);
   WiFi.persistent(false);
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(true);
   WiFi.setSleep(false);               // CRITICAL: Disable modem sleep to prevent hotspot dropping client!
   WiFi.setTxPower(WIFI_POWER_11dBm);  // CRITICAL: Lower TX power prevents USB brownout / Reason 200!
-  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  wifiMulti.addAP(WIFI_SSID, WIFI_PASSWORD);
+  wifiMulti.addAP(WIFI_SSID_BACKUP, WIFI_PASS_BACKUP);
 
   unsigned long startAttempt = millis();
-  while (WiFi.status() != WL_CONNECTED && millis() - startAttempt < 15000) {
+  while (wifiMulti.run() != WL_CONNECTED && millis() - startAttempt < 15000) {
     delay(400);
     Serial.print(".");
   }
