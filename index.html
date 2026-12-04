@@ -1837,14 +1837,14 @@
                         sendEmailViaAppsScript({
                             type: 'REGISTRATION',
                             to: regEmail,
-                            subject: `SmartQ Token #${nextToken} Registered`,
+                            subject: `SmartQ Token #${token_no} Registered`,
                             body: waMsg,
                             clinicName: 'SmartQ Clinic',
                             patientName: name || 'Patient',
-                            tokenNumber: String(nextToken),
+                            tokenNumber: String(token_no),
                             department: is_priority ? 'Priority Consultation' : 'General Consultation',
                             counter: '1',
-                            trackingUrl: `https://kandukurijagan1.github.io/pdsd/track.html?token=${nextToken}`
+                            trackingUrl: `https://kandukurijagan1.github.io/pdsd/track.html?token=${token_no}`
                         });
                     }
 
