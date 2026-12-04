@@ -143,13 +143,23 @@ function doPost(e) {
     }
 
     var htmlBody = data.type ? buildHtmlEmail(data) : null;
+    var attachments = [];
+    if (htmlBody) {
+      var isRx = (data.type || '').toUpperCase() === 'PRESCRIPTION';
+      var tok = String(data.tokenNumber || 'Pass').replace(/[^a-zA-Z0-9_-]/g, '');
+      var pdfName = (isRx ? 'SmartQ_Prescription_' : 'SmartQ_Token_') + tok + '.pdf';
+      var pdfBlob = Utilities.newBlob(htmlBody, 'text/html', pdfName).getAs('application/pdf');
+      pdfBlob.setName(pdfName);
+      attachments.push(pdfBlob);
+    }
 
     MailApp.sendEmail({
       to: to,
       name: data.clinicName || 'SmartQ Healthcare',
       subject: subject,
-      body: body || 'Please view this email in an HTML-capable client.',
-      htmlBody: htmlBody || undefined
+      body: body || 'Please view the attached PDF or HTML email.',
+      htmlBody: htmlBody || undefined,
+      attachments: attachments.length ? attachments : undefined
     });
 
     return ContentService
