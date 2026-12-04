@@ -1123,14 +1123,17 @@
         }
 
         // Multilingual TTS Speech Engine
+        let speakTimeout = null;
         function speakAnnouncement(text, lang) {
+            if (typeof isAudioMuted !== 'undefined' && isAudioMuted) return;
             if (!('speechSynthesis' in window)) return;
+            if (speakTimeout) clearTimeout(speakTimeout);
             window.speechSynthesis.cancel();
             playHospitalChime();
 
-            setTimeout(() => {
+            speakTimeout = setTimeout(() => {
                 const utter = new SpeechSynthesisUtterance(text);
-                utter.rate = 0.9;
+                utter.rate = 0.88;
                 utter.pitch = 1.0;
                 if (lang === 'te') utter.lang = 'te-IN';
                 else if (lang === 'ta') utter.lang = 'ta-IN';
@@ -1808,6 +1811,11 @@
                 } else {
                     document.getElementById(inputId).value = text;
                 }
+            };
+            rec.onerror = (e) => {
+                btn.classList.remove('listening');
+                btn.textContent = '🎤 Speak';
+                showToast(`🎙️ Voice input error: ${e.error}. Allow microphone access.`, '#ef4444');
             };
             rec.onend = () => {
                 btn.classList.remove('listening');
