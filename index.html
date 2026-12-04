@@ -315,7 +315,7 @@
         <!-- Portal View Switcher Tabs -->
         <nav class="portal-nav-tabs">
             <button class="portal-tab-btn" id="tabBtnDashboard" onclick="switchPortalTab('dashboard')">⚡ Dashboard</button>
-            <button class="portal-tab-btn" onclick="switchPortalTab('display')">📺 TV Display</button>
+            <button class="portal-tab-btn" id="tabBtnDisplay" onclick="switchPortalTab('display')">📺 TV Display</button>
             <button class="portal-tab-btn active" onclick="switchPortalTab('register')">📱 Register</button>
             <button class="portal-tab-btn" id="tabBtnKiosk" onclick="switchPortalTab('kiosk')">🖥️ Voice Kiosk</button>
             <button class="portal-tab-btn" onclick="switchPortalTab('track')">🎫 Live Pass</button>
@@ -1162,6 +1162,7 @@
         function applyRoleVisibility() {
             const staff = isStaffLoggedIn();
             const dashBtn = document.getElementById('tabBtnDashboard');
+            const displayBtn = document.getElementById('tabBtnDisplay');
             const kioskBtn = document.getElementById('tabBtnKiosk');
             const waBtn = document.getElementById('tabBtnWhatsApp');
             const staffActions = document.getElementById('staffNavActions');
@@ -1169,6 +1170,7 @@
             const authBtn = document.getElementById('btnStaffAuth');
 
             if (dashBtn) dashBtn.style.display = staff ? '' : 'none';
+            if (displayBtn) displayBtn.style.display = staff ? '' : 'none';
             if (kioskBtn) kioskBtn.style.display = staff ? '' : 'none';
             if (waBtn) waBtn.style.display = staff ? '' : 'none';
             if (staffActions) staffActions.style.display = staff ? 'flex' : 'none';
@@ -1181,9 +1183,10 @@
 
             if (!staff) {
                 const dashView = document.getElementById('viewDashboard');
+                const displayView = document.getElementById('viewDisplay');
                 const kioskView = document.getElementById('viewKiosk');
                 const waView = document.getElementById('viewWhatsApp');
-                if ((dashView && dashView.classList.contains('active')) || (kioskView && kioskView.classList.contains('active')) || (waView && waView.classList.contains('active'))) {
+                if ((dashView && dashView.classList.contains('active')) || (displayView && displayView.classList.contains('active')) || (kioskView && kioskView.classList.contains('active')) || (waView && waView.classList.contains('active'))) {
                     switchPortalTab('register');
                 }
             }
@@ -1227,7 +1230,7 @@
 
         // Tab Switching
         function switchPortalTab(tabId) {
-            if ((tabId === 'dashboard' || tabId === 'kiosk' || tabId === 'whatsapp') && !isStaffLoggedIn()) {
+            if ((tabId === 'dashboard' || tabId === 'display' || tabId === 'kiosk' || tabId === 'whatsapp') && !isStaffLoggedIn()) {
                 handleStaffAuthClick();
                 return;
             }
