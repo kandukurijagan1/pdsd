@@ -1694,18 +1694,20 @@
 
             if (supabaseClient) {
                 try {
-                    // 1. Fetch all tokens to find true max token number & max token ID
+                    // 1. Fetch tokens to find true max token ID and active max token number
                     const { data: allToks, error: tokErr } = await supabaseClient
                         .from('tokens')
-                        .select('id, token_no');
+                        .select('id, token_no, status');
 
                     let maxId = 50;
-                    let maxNum = 28;
+                    let maxNum = 0;
                     if (allToks && allToks.length > 0) {
                         allToks.forEach(t => {
                             if (t.id && t.id > maxId) maxId = t.id;
-                            const num = parseInt(String(t.token_no).replace(/\D/g, ''), 10);
-                            if (!isNaN(num) && num > maxNum) maxNum = num;
+                            if (t.status === 'WAITING' || t.status === 'CALLED') {
+                                const num = parseInt(String(t.token_no).replace(/\D/g, ''), 10);
+                                if (!isNaN(num) && num > maxNum) maxNum = num;
+                            }
                         });
                     }
                     newId = maxId + 1;
@@ -2110,11 +2112,13 @@
                 const { data, error } = await Promise.race([queryPromise, timeoutPromise]);
 
                 if (data && data.length > 0) {
-                    // Update nextSeq dynamically from max token number
-                    let maxNum = 28;
+                    // Update nextSeq dynamically from active WAITING/CALLED token numbers
+                    let maxNum = 0;
                     data.forEach(t => {
-                        const num = parseInt(String(t.token_no).replace(/\D/g, ''), 10);
-                        if (!isNaN(num) && num > maxNum) maxNum = num;
+                        if (t.status === 'WAITING' || t.status === 'CALLED') {
+                            const num = parseInt(String(t.token_no).replace(/\D/g, ''), 10);
+                            if (!isNaN(num) && num > maxNum) maxNum = num;
+                        }
                     });
                     nextSeq = maxNum + 1;
 
