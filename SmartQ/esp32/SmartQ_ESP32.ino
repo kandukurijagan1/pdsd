@@ -544,8 +544,8 @@ void TaskCloudSync(void* pvParameters) {
         https.begin(secureClient, endpoint);
         https.addHeader("apikey", SUPABASE_KEY);
         https.addHeader("Authorization", "Bearer " + String(SUPABASE_KEY));
-        https.setConnectTimeout(5000);
-        https.setTimeout(5000);
+        https.setConnectTimeout(12000);
+        https.setTimeout(12000);
 
         int httpCode = https.GET();
         if (httpCode == 200) {
