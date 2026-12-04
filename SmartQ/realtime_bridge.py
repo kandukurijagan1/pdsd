@@ -201,15 +201,18 @@ class RealtimeWhatsAppBridge:
 
                 print(f"[Realtime Bridge] ⚡ Processing website notification for +91{phone} (Event: {event_type})...")
                 success, reason = send_whatsapp_via_local_microservice(phone, msg)
+                if not success:
+                    time.sleep(0.5)
+                    success, reason = send_whatsapp_via_local_microservice(phone, msg)
 
                 if success:
                     self.processed_count += 1
                     print(f"[Realtime Bridge] ✅ DELIVERED WhatsApp alert to +91{phone} via local microservice (:3005)!")
-                    # Mark as DELIVERED in Supabase Cloud
                     self.supabase_client.table('notification_outbox') \
                         .update({'status': 'DELIVERED'}) \
                         .eq('id', notif_id) \
                         .execute()
+                    time.sleep(0.35) # Pace 5-ahead burst to prevent WhatsApp rate-limiting
                 else:
                     print(f"[Realtime Bridge] ⚠️ WhatsApp dispatch to +91{phone} failed: {reason}")
                     # Mark as FAILED in Supabase Cloud so an invalid phone number never blocks subsequent queue notifications
