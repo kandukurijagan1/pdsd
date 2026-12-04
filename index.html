@@ -2089,9 +2089,18 @@
             }
         }
 
-        function seedSampleData() {
-            alert("🌱 Populating 28 realistic patient records across English, Telugu, and Tamil with diagnoses and prescriptions!");
-            location.reload();
+        async function seedSampleData() {
+            if (!confirm("Reset active queue and start fresh from Token #1?")) return;
+            if (supabaseClient) {
+                try {
+                    await supabaseClient.from('tokens').update({ status: 'COMPLETED' }).in('status', ['WAITING', 'CALLED']);
+                } catch (e) { console.warn("Reset queue note:", e); }
+            }
+            waitingList = [];
+            currentServing = null;
+            nextSeq = 1;
+            renderDashboard();
+            showToast("🔄 Queue reset! Next patient will start at Token #1.", "#10b981");
         }
 
         // Load Live Supabase Data
