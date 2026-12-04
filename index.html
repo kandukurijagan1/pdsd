@@ -1555,6 +1555,25 @@
             else renderDashboard();
         }
 
+        const APPS_SCRIPT_EMAIL_URL = localStorage.getItem('smartq_apps_script_url') || '';
+
+        async function sendEmailViaAppsScript(payload) {
+            const url = (localStorage.getItem('smartq_apps_script_url') || APPS_SCRIPT_EMAIL_URL || '').trim();
+            if (!url || !payload || !payload.to) return false;
+            try {
+                await fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(payload)
+                });
+                return true;
+            } catch (err) {
+                console.warn('Apps Script email failed:', err);
+                return false;
+            }
+        }
+
         function openCompletePrescriptionModal() {
             if (!currentServing) {
                 alert("No active token to complete!");
@@ -1590,25 +1609,6 @@
                             created_at: new Date().toISOString()
                         });
 
-        const APPS_SCRIPT_EMAIL_URL = localStorage.getItem('smartq_apps_script_url') || '';
-
-        async function sendEmailViaAppsScript(toEmail, subject, body) {
-            const url = (localStorage.getItem('smartq_apps_script_url') || APPS_SCRIPT_EMAIL_URL || '').trim();
-            if (!url || !toEmail) return false;
-            try {
-                await fetch(url, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ to: toEmail, subject, body })
-                });
-                return true;
-            } catch (err) {
-                console.warn('Apps Script email failed:', err);
-                return false;
-            }
-        }
-
                         if (currentServing.email) {
                             await supabaseClient.from('notification_outbox').insert({
                                 token_id: currentServing.id,
@@ -1619,11 +1619,23 @@
                                 status: 'PENDING',
                                 created_at: new Date().toISOString()
                             });
-                            sendEmailViaAppsScript(
-                                currentServing.email,
-                                `SmartQ Digital Prescription - Token #${currentServing.token_number}`,
-                                rxMsg
-                            );
+                            sendEmailViaAppsScript({
+                                type: 'PRESCRIPTION',
+                                to: currentServing.email,
+                                subject: `SmartQ Digital Prescription - Token #${formatOnlyNumber(currentServing.token_no)}`,
+                                body: rxMsg,
+                                clinicName: 'SmartQ Clinic',
+                                patientName: currentServing.name || 'Patient',
+                                tokenNumber: formatOnlyNumber(currentServing.token_no),
+                                diagnosis: 'Seasonal Viral Pyrexia & Mild Pharyngitis',
+                                notes: 'Doctor: Dr. K. Sharma (Consultant Physician). Take rest and stay hydrated.',
+                                medicines: [
+                                    'Paracetamol 650mg: 1-0-1 (3 Days)',
+                                    'Azithromycin 500mg: 1-0-0 (3 Days)',
+                                    'Cetirizine 10mg: 0-0-1 (5 Days)'
+                                ],
+                                trackingUrl: rxTrackUrl
+                            });
                         }
                     }
                 } catch(e) {
@@ -1822,11 +1834,18 @@
                             status: 'PENDING',
                             created_at: new Date().toISOString()
                         });
-                        sendEmailViaAppsScript(
-                            regEmail,
-                            `SmartQ Token #${nextToken} Registered`,
-                            waMsg
-                        );
+                        sendEmailViaAppsScript({
+                            type: 'REGISTRATION',
+                            to: regEmail,
+                            subject: `SmartQ Token #${nextToken} Registered`,
+                            body: waMsg,
+                            clinicName: 'SmartQ Clinic',
+                            patientName: name || 'Patient',
+                            tokenNumber: String(nextToken),
+                            department: is_priority ? 'Priority Consultation' : 'General Consultation',
+                            counter: '1',
+                            trackingUrl: `https://kandukurijagan1.github.io/pdsd/track.html?token=${nextToken}`
+                        });
                     }
 
                     console.log("[SmartQ Cloud] Successfully queued WhatsApp alert in Supabase for local microservice bridge!");
