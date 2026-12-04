@@ -358,9 +358,10 @@ void TaskCloudSync(void* pvParameters) {
   secureClient.setInsecure(); // High-speed TLS verification bypass for embedded
 
   HTTPClient https;
+  https.setReuse(true); // Keep TLS/HTTPS socket alive for ultra-fast <200ms polling
   unsigned long lastPollTime = 0;
   unsigned long lastReconnectTime = millis();
-  const unsigned long POLL_INTERVAL_MS = 1500;      // 1.5s live polling
+  const unsigned long POLL_INTERVAL_MS = 500;       // 500ms ultra-fast live polling
 
   while (true) {
     unsigned long now = millis();
