@@ -472,6 +472,8 @@ void TaskCloudSync(void* pvParameters) {
               https.end();
             }
           } else {
+            Serial.printf("[Core 0] Next token query failed HTTP: %d\n", nextCode);
+            setDisplayMessage("Cloud Timeout", "Try Next Again", 2000);
             https.end();
           }
 
