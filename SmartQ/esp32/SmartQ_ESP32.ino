@@ -46,8 +46,8 @@
 // =========================================================================================
 // 1. Wi-Fi & Live Cloud Website Configuration
 // =========================================================================================
-const char* WIFI_SSID           = "JAGAN_KANDUKURI";
-const char* WIFI_PASSWORD       = "9701991892";
+const char* WIFI_SSID           = "Sagar 😍";
+const char* WIFI_PASSWORD       = "password";
 
 // Base Website Link (GitHub Pages - NOT localhost)
 const char* BASE_LINK           = "https://kandukurijagan1.github.io/pdsd/";
