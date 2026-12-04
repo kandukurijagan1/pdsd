@@ -364,7 +364,7 @@ void TaskCloudSync(void* pvParameters) {
   HTTPClient https;
   unsigned long lastPollTime = 0;
   unsigned long lastReconnectTime = millis();
-  const unsigned long POLL_INTERVAL_MS = 1000;      // 1s live polling
+  const unsigned long POLL_INTERVAL_MS = 300;       // 300ms ultra-fast polling
 
   while (true) {
     unsigned long now = millis();
